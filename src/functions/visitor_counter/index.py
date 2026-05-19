@@ -11,6 +11,8 @@ ALLOWED_ORIGINS = {
     "http://localhost:4322",
 }
 
+dynamodb = boto3.resource("dynamodb")
+
 
 class DecimalEncoder(json.JSONEncoder):
     """Handle DynamoDB Decimal types in JSON serialization."""
@@ -21,15 +23,14 @@ class DecimalEncoder(json.JSONEncoder):
         return super().default(o)
 
 
-def get_origin(event):
-    headers = event.get("headers") or {}
-    origin = headers.get("origin") or headers.get("Origin") or ""
-    return origin if origin in ALLOWED_ORIGINS else "https://engebreth.com"
-
-
 def handler(event, context):
     """Increment and return the visitor count."""
-    dynamodb = boto3.resource("dynamodb")
+    headers = event.get("headers") or {}
+    origin = headers.get("origin") or headers.get("Origin") or ""
+
+    if origin not in ALLOWED_ORIGINS:
+        return {"statusCode": 403, "body": "Forbidden"}
+
     table = dynamodb.Table(os.environ["TABLE_NAME"])
 
     response = table.update_item(
@@ -44,10 +45,10 @@ def handler(event, context):
     return {
         "isBase64Encoded": False,
         "statusCode": 200,
-        "body": count,
+        "body": json.dumps(count),
         "headers": {
             "Access-Control-Allow-Headers": "Content-Type",
-            "Access-Control-Allow-Origin": get_origin(event),
+            "Access-Control-Allow-Origin": origin,
             "Access-Control-Allow-Methods": "GET,OPTIONS",
         },
     }

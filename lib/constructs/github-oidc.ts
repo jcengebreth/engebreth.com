@@ -51,7 +51,12 @@ export class GitHubOidc extends Construct {
 						// CDK bootstrap bucket and site assets
 						new iam.PolicyStatement({
 							actions: ["s3:*"],
-							resources: ["*"],
+							resources: [
+								"arn:aws:s3:::cdk-*",
+								"arn:aws:s3:::cdk-*/*",
+								"arn:aws:s3:::engebreth.com",
+								"arn:aws:s3:::engebreth.com/*",
+							],
 						}),
 						// Services used by this stack
 						new iam.PolicyStatement({

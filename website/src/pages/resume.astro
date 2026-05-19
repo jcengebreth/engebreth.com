@@ -6,6 +6,20 @@ import Base from "../layouts/Base.astro";
   <div class="resume-page">
     <div class="resume">
 
+      <header class="resume-header fade-in">
+        <div>
+          <h1>Jerad Engebreth</h1>
+          <div class="contact-links">
+            <a href="mailto:jerad@engebreth.com">jerad@engebreth.com</a>
+            <span class="sep">·</span>
+            <a href="https://www.linkedin.com/in/jerad-engebreth/" target="_blank" rel="noopener me">LinkedIn</a>
+            <span class="sep">·</span>
+            <a href="https://github.com/jcengebreth" target="_blank" rel="noopener me">GitHub</a>
+          </div>
+        </div>
+        <button onclick="window.print()" class="print-btn">Print / Save as PDF</button>
+      </header>
+
       <section>
         <h2 class="section-heading">Experience</h2>
 
@@ -35,7 +49,7 @@ import Base from "../layouts/Base.astro";
           <p class="promotion">Associate Cloud Consultant (2021) → Cloud Consultant (2022) → Senior (2024)</p>
           <ul>
             <li>Lead customer engagements delivering secure cloud architectures and ATO guidance across DoD and government environments</li>
-            <li>Direct CI/CD pipeline security for security across enterprise customer engagements, implementing automated vulnerability scanning, container image scanning, and compliance checks within GitLab CI pipelines</li>
+            <li>Direct CI/CD pipeline security across enterprise customer engagements, implementing automated vulnerability scanning, container image scanning, and compliance checks within GitLab CI pipelines</li>
             <li>Develop and deploy IaC using AWS CDK and Terraform — reusable security-hardened templates for VPCs, IAM, encryption, and logging</li>
             <li>Conduct threat modeling and secure architecture reviews for cloud-native applications</li>
             <li>Design IAM policies, network segmentation, and encryption aligned with zero-trust principles for multi-account environments</li>
@@ -44,7 +58,8 @@ import Base from "../layouts/Base.astro";
             <li>Mentor engineers and customer teams on secure design patterns and DevOps security</li>
             <li>Collaborate cross-functionally with engineering, operations, and compliance teams to embed security into the SDLC</li>
             <li>Open source contributor to AWS Labs amazon-bedrock-agentcore-samples — authored a CDK IaC template for a full-stack AI agent with AgentCore Runtime, RAG, and comprehensive security controls</li>
-            <li>Architect and build Partner Hub, a full-stack internal application for managing partner relationships and hiring pipelines — React on ECS Fargate, API Gateway, Lambda, DynamoDB, Cognito with Amazon Federate SSO, deployed via CDK. Integrated an AI assistant powered by Bedrock AgentCore Runtime with a Strands SDK agent via WebSocket API Gateway for real-time streaming across 9 DynamoDB tool functions</li>
+            <li>Architected and built Partner Hub, an internal full-stack application for managing partner relationships and hiring pipelines — React on ECS Fargate, API Gateway + Lambda, DynamoDB, Cognito with Amazon Federate SSO, deployed via CDK</li>
+            <li>Integrated a real-time AI assistant via WebSocket API Gateway, powered by Bedrock AgentCore Runtime with a Strands SDK agent querying 9 DynamoDB tool functions for natural language partner data search</li>
           </ul>
         </article>
 
@@ -84,7 +99,7 @@ import Base from "../layouts/Base.astro";
           </div>
           <div class="skill-group">
             <h4>DevOps &amp; CI/CD</h4>
-            <p>GitLab CI, CodePipeline, Vulnerability Scanning, Pipeline Security</p>
+            <p>GitHub Actions, GitLab CI, CodePipeline, Vulnerability Scanning, Pipeline Security</p>
           </div>
           <div class="skill-group">
             <h4>Infrastructure as Code</h4>
@@ -114,7 +129,7 @@ import Base from "../layouts/Base.astro";
           <h2 class="section-heading">Certifications</h2>
           <ul class="cert-list">
             <li><span class="cert-org">ISC²</span> CISSP, CCSP</li>
-            <li><span class="cert-org">AWS</span> ML Engineer Associate, AI Practitioner, Cloud Practitioner</li>
+            <li><span class="cert-org">AWS</span> ML Engineer Associate, AI Practitioner</li>
             <li><span class="cert-org">Microsoft</span> Azure Fundamentals</li>
             <li><span class="cert-org">CompTIA</span> Security+</li>
           </ul>
@@ -154,6 +169,60 @@ import Base from "../layouts/Base.astro";
     border-bottom: 2px solid rgba(63, 185, 80, 0.35);
     padding-bottom: 0.4rem;
     margin-bottom: 1.25rem;
+  }
+
+  /* Resume header */
+  .resume-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .resume-header h1 {
+    font-family: "Rokkitt", serif;
+    font-size: 2rem;
+    color: #e6edf3;
+    margin-bottom: 0.35rem;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+  }
+
+  .contact-links a {
+    color: #8b949e;
+  }
+
+  .contact-links a:hover {
+    color: #3fb950;
+  }
+
+  .sep {
+    color: #6e7681;
+  }
+
+  .print-btn {
+    background: transparent;
+    border: 1px solid rgba(63, 185, 80, 0.4);
+    border-radius: 6px;
+    color: #3fb950;
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 0.4rem 0.9rem;
+    transition: background 0.2s ease;
+    white-space: nowrap;
+    align-self: flex-start;
+  }
+
+  .print-btn:hover {
+    background: rgba(63, 185, 80, 0.1);
   }
 
   /* Job entries */
@@ -263,6 +332,13 @@ import Base from "../layouts/Base.astro";
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 12px;
     padding: 1.25rem 1.5rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .two-col > div:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    border-color: rgba(63, 185, 80, 0.25);
   }
 
   .cert-list {
@@ -298,9 +374,24 @@ import Base from "../layouts/Base.astro";
   }
 
   @media print {
+    nav,
+    footer,
+    .print-btn {
+      display: none;
+    }
+
     .resume-page {
       background: #fff;
       padding: 0;
+    }
+
+    .resume-header h1 {
+      color: #111;
+    }
+
+    .contact-links,
+    .contact-links a {
+      color: #444;
     }
 
     .section-heading {
@@ -318,7 +409,8 @@ import Base from "../layouts/Base.astro";
     }
 
     .job:hover,
-    .skill-group:hover {
+    .skill-group:hover,
+    .two-col > div:hover {
       transform: none;
       box-shadow: none;
     }

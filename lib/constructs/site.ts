@@ -1,4 +1,4 @@
-import { RemovalPolicy } from "aws-cdk-lib";
+import { Duration, RemovalPolicy } from "aws-cdk-lib";
 import type * as acm from "aws-cdk-lib/aws-certificatemanager";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
@@ -21,6 +21,26 @@ export class StaticSite extends Construct {
 		super(scope, id);
 
 		const { domainName, hostedZone, certificate } = props;
+
+		const securityHeadersPolicy = new cloudfront.ResponseHeadersPolicy(this, "SecurityHeaders", {
+			securityHeadersBehavior: {
+				strictTransportSecurity: {
+					accessControlMaxAge: Duration.days(365),
+					includeSubdomains: true,
+					override: true,
+				},
+				contentTypeOptions: { override: true },
+				frameOptions: {
+					frameOption: cloudfront.HeadersFrameOption.DENY,
+					override: true,
+				},
+				xssProtection: { protection: true, modeBlock: true, override: true },
+				referrerPolicy: {
+					referrerPolicy: cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+					override: true,
+				},
+			},
+		});
 
 		const bucket = new s3.Bucket(this, "SiteBucket", {
 			bucketName: domainName,
@@ -55,6 +75,7 @@ export class StaticSite extends Construct {
 				viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
 				allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
 				cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
+				responseHeadersPolicy: securityHeadersPolicy,
 				functionAssociations: [
 					{
 						function: urlRewriteFn,

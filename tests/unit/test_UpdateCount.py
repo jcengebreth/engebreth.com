@@ -4,63 +4,70 @@ import unittest
 import boto3
 from moto import mock_aws
 
+import functions.visitor_counter.index as visitor_module
 from functions.visitor_counter.index import handler
 
+VALID_EVENT = {"headers": {"origin": "https://engebreth.com"}}
+LOCALHOST_EVENT = {"headers": {"origin": "http://localhost:4321"}}
 
-@mock_aws
+
 class TestVisitorCount(unittest.TestCase):
     def setUp(self):
-        # Set env vars the handler expects
         os.environ["TABLE_NAME"] = "test-visitor-count"
         os.environ["AWS_DEFAULT_REGION"] = "us-east-1"
+        os.environ["AWS_ACCESS_KEY_ID"] = "testing"
+        os.environ["AWS_SECRET_ACCESS_KEY"] = "testing"  # noqa: S105  # pragma: allowlist secret
+        os.environ["AWS_SESSION_TOKEN"] = "testing"  # noqa: S105  # pragma: allowlist secret
 
-        dynamodb = boto3.resource("dynamodb", region_name="us-east-1")
-        dynamodb.create_table(
+        self.mock = mock_aws()
+        self.mock.start()
+
+        # Re-initialize module-level resource under the active mock
+        visitor_module.dynamodb = boto3.resource("dynamodb", region_name="us-east-1")
+
+        boto3.resource("dynamodb", region_name="us-east-1").create_table(
             TableName="test-visitor-count",
-            KeySchema=[
-                {"AttributeName": "site", "KeyType": "HASH"},
-            ],
-            AttributeDefinitions=[
-                {"AttributeName": "site", "AttributeType": "S"},
-            ],
+            KeySchema=[{"AttributeName": "site", "KeyType": "HASH"}],
+            AttributeDefinitions=[{"AttributeName": "site", "AttributeType": "S"}],
             BillingMode="PAY_PER_REQUEST",
         )
 
     def tearDown(self):
-        os.environ.pop("TABLE_NAME", None)
-        os.environ.pop("AWS_DEFAULT_REGION", None)
+        self.mock.stop()
+        for key in ("TABLE_NAME", "AWS_DEFAULT_REGION", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"):
+            os.environ.pop(key, None)
 
     def test_handler_increments_count(self):
-        result = handler({}, {})
+        result = handler(VALID_EVENT, {})
 
         self.assertEqual(result["statusCode"], 200)
-        self.assertEqual(result["body"], 1)
+        self.assertEqual(result["body"], "1")
 
     def test_handler_increments_on_subsequent_calls(self):
-        handler({}, {})
-        result = handler({}, {})
+        handler(VALID_EVENT, {})
+        result = handler(VALID_EVENT, {})
 
-        self.assertEqual(result["body"], 2)
+        self.assertEqual(result["body"], "2")
 
     def test_cors_allows_production_origin(self):
-        result = handler({"headers": {"origin": "https://engebreth.com"}}, {})
+        result = handler(VALID_EVENT, {})
 
         self.assertEqual(result["headers"]["Access-Control-Allow-Origin"], "https://engebreth.com")
 
     def test_cors_allows_localhost(self):
-        result = handler({"headers": {"origin": "http://localhost:4321"}}, {})
+        result = handler(LOCALHOST_EVENT, {})
 
         self.assertEqual(result["headers"]["Access-Control-Allow-Origin"], "http://localhost:4321")
 
-    def test_cors_falls_back_to_production_for_unknown_origin(self):
+    def test_rejects_unknown_origin(self):
         result = handler({"headers": {"origin": "https://evil.com"}}, {})
 
-        self.assertEqual(result["headers"]["Access-Control-Allow-Origin"], "https://engebreth.com")
+        self.assertEqual(result["statusCode"], 403)
 
-    def test_cors_falls_back_when_no_origin_header(self):
+    def test_rejects_missing_origin(self):
         result = handler({}, {})
 
-        self.assertEqual(result["headers"]["Access-Control-Allow-Origin"], "https://engebreth.com")
+        self.assertEqual(result["statusCode"], 403)
 
 
 if __name__ == "__main__":

@@ -37,7 +37,9 @@ const canonicalUrl = new URL(Astro.url.pathname, "https://engebreth.com");
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={new URL(ogImage, "https://engebreth.com")} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Jerad Engebreth","url":"https://engebreth.com","sameAs":["https://www.linkedin.com/in/jerad-engebreth/","https://github.com/jcengebreth"],"jobTitle":"Senior Security Engineer","worksFor":{"@type":"Organization","name":"Amazon Web Services"}}</script>
     <title>{title}</title>
     <ViewTransitions />
   </head>
@@ -164,6 +166,14 @@ const canonicalUrl = new URL(Astro.url.pathname, "https://engebreth.com");
   .fade-in.visible {
     opacity: 1;
     transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade-in {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 
   /* Navigation */
