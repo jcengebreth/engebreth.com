@@ -44,4 +44,22 @@ describe("DnsConstruct", () => {
 			]),
 		});
 	});
+
+	test("creates a KMS key for DNSSEC signing", () => {
+		template.hasResourceProperties("AWS::KMS::Key", {
+			KeySpec: "ECC_NIST_P256",
+			KeyUsage: "SIGN_VERIFY",
+		});
+	});
+
+	test("creates a DNSSEC key signing key", () => {
+		template.hasResourceProperties("AWS::Route53::KeySigningKey", {
+			Name: "EngebrethKsk",
+			Status: "ACTIVE",
+		});
+	});
+
+	test("enables DNSSEC on the hosted zone", () => {
+		template.resourceCountIs("AWS::Route53::DNSSEC", 1);
+	});
 });
