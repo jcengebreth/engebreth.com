@@ -22,25 +22,30 @@ export class StaticSite extends Construct {
 
 		const { domainName, hostedZone, certificate } = props;
 
-		const securityHeadersPolicy = new cloudfront.ResponseHeadersPolicy(this, "SecurityHeaders", {
-			securityHeadersBehavior: {
-				strictTransportSecurity: {
-					accessControlMaxAge: Duration.days(365),
-					includeSubdomains: true,
-					override: true,
-				},
-				contentTypeOptions: { override: true },
-				frameOptions: {
-					frameOption: cloudfront.HeadersFrameOption.DENY,
-					override: true,
-				},
-				xssProtection: { protection: true, modeBlock: true, override: true },
-				referrerPolicy: {
-					referrerPolicy: cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
-					override: true,
+		const securityHeadersPolicy = new cloudfront.ResponseHeadersPolicy(
+			this,
+			"SecurityHeaders",
+			{
+				securityHeadersBehavior: {
+					strictTransportSecurity: {
+						accessControlMaxAge: Duration.days(365),
+						includeSubdomains: true,
+						override: true,
+					},
+					contentTypeOptions: { override: true },
+					frameOptions: {
+						frameOption: cloudfront.HeadersFrameOption.DENY,
+						override: true,
+					},
+					xssProtection: { protection: true, modeBlock: true, override: true },
+					referrerPolicy: {
+						referrerPolicy:
+							cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+						override: true,
+					},
 				},
 			},
-		});
+		);
 
 		const bucket = new s3.Bucket(this, "SiteBucket", {
 			bucketName: domainName,

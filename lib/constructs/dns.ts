@@ -1,5 +1,5 @@
-import * as acm from "aws-cdk-lib/aws-certificatemanager";
 import * as cdk from "aws-cdk-lib";
+import * as acm from "aws-cdk-lib/aws-certificatemanager";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as kms from "aws-cdk-lib/aws-kms";
 import * as route53 from "aws-cdk-lib/aws-route53";
@@ -29,24 +29,28 @@ export class DnsConstruct extends Construct {
 		});
 
 		// Route53 requires specific permissions to use the KMS key for DNSSEC
-		dnssecKey.addToResourcePolicy(new iam.PolicyStatement({
-			sid: "AllowRoute53DnssecService",
-			effect: iam.Effect.ALLOW,
-			principals: [new iam.ServicePrincipal("dnssec-route53.amazonaws.com")],
-			actions: ["kms:DescribeKey", "kms:GetPublicKey", "kms:Sign"],
-			resources: ["*"],
-		}));
+		dnssecKey.addToResourcePolicy(
+			new iam.PolicyStatement({
+				sid: "AllowRoute53DnssecService",
+				effect: iam.Effect.ALLOW,
+				principals: [new iam.ServicePrincipal("dnssec-route53.amazonaws.com")],
+				actions: ["kms:DescribeKey", "kms:GetPublicKey", "kms:Sign"],
+				resources: ["*"],
+			}),
+		);
 
-		dnssecKey.addToResourcePolicy(new iam.PolicyStatement({
-			sid: "AllowRoute53DnssecCreateGrant",
-			effect: iam.Effect.ALLOW,
-			principals: [new iam.ServicePrincipal("dnssec-route53.amazonaws.com")],
-			actions: ["kms:CreateGrant"],
-			resources: ["*"],
-			conditions: {
-				Bool: { "kms:GrantIsForAWSResource": true },
-			},
-		}));
+		dnssecKey.addToResourcePolicy(
+			new iam.PolicyStatement({
+				sid: "AllowRoute53DnssecCreateGrant",
+				effect: iam.Effect.ALLOW,
+				principals: [new iam.ServicePrincipal("dnssec-route53.amazonaws.com")],
+				actions: ["kms:CreateGrant"],
+				resources: ["*"],
+				conditions: {
+					Bool: { "kms:GrantIsForAWSResource": true },
+				},
+			}),
+		);
 
 		const ksk = new route53.CfnKeySigningKey(this, "Ksk", {
 			hostedZoneId: this.hostedZone.hostedZoneId,
