@@ -16,7 +16,7 @@ import Base from "../layouts/Base.astro";
           <div class="tags">
             <span>CDK</span><span>TypeScript</span><span>Bedrock</span><span>RAG</span>
           </div>
-          <a href="https://github.com/awslabs/amazon-bedrock-agentcore-samples/tree/main/04-infrastructure-as-code/cdk/typescript/knowledge-base-rag-agent" target="_blank" rel="noopener">View on GitHub →</a>
+          <a href="https://github.com/awslabs/amazon-bedrock-agentcore-samples/tree/main/04-infrastructure-as-code/cdk/typescript/knowledge-base-rag-agent" target="_blank" rel="noopener" class="card-link">View on GitHub →</a>
         </article>
       </div>
     </section>
@@ -30,7 +30,7 @@ import Base from "../layouts/Base.astro";
           <div class="tags">
             <span>Astro</span><span>CDK</span><span>Lambda</span><span>DynamoDB</span><span>CloudFront</span>
           </div>
-          <a href="https://github.com/jcengebreth/engebreth.com" target="_blank" rel="noopener">View on GitHub →</a>
+          <a href="https://github.com/jcengebreth/engebreth.com" target="_blank" rel="noopener" class="card-link">View on GitHub →</a>
         </article>
       </div>
     </section>
@@ -62,13 +62,13 @@ import Base from "../layouts/Base.astro";
         <article class="project-card fade-in">
           <h3>Cloud Resume Challenge</h3>
           <p>A walkthrough of building and deploying my personal website as part of the Cloud Resume Challenge.</p>
-          <a href="https://dev.to/jcengebreth/cloud-resume-challenge-c18" target="_blank" rel="noopener">Read on DEV →</a>
+          <a href="https://dev.to/jcengebreth/cloud-resume-challenge-c18" target="_blank" rel="noopener" class="card-link">Read on DEV →</a>
         </article>
 
         <article class="project-card fade-in">
           <h3>How I Passed the AWS Security Specialty Exam</h3>
           <p>Study tips and resources for passing the AWS Certified Security — Specialty exam.</p>
-          <a href="https://dev.to/jcengebreth/how-i-passed-the-aws-certified-security-specialty-exam-am6" target="_blank" rel="noopener">Read on DEV →</a>
+          <a href="https://dev.to/jcengebreth/how-i-passed-the-aws-certified-security-specialty-exam-am6" target="_blank" rel="noopener" class="card-link">Read on DEV →</a>
         </article>
       </div>
     </section>
@@ -111,6 +111,7 @@ import Base from "../layouts/Base.astro";
   }
 
   .project-card {
+    position: relative;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -125,6 +126,24 @@ import Base from "../layouts/Base.astro";
     transform: translateY(-2px);
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
     border-color: rgba(var(--accent-rgb), 0.25);
+  }
+
+  /* Stretched link: the card's primary link covers the whole card, so the
+     entire card is one click target while staying a single accessible link. */
+  .card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .project-card:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-color: rgba(var(--accent-rgb), 0.25);
+  }
+
+  .card-link:focus-visible {
+    outline: none;
   }
 
   .tags {

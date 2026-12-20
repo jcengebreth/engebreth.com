@@ -444,6 +444,65 @@ import Base from "../layouts/Base.astro";
     .cert-org {
       color: #111;
     }
+
+    /* Density pass — tighten spacing so the resume fits ~2 pages */
+    @page {
+      margin: 0.45in;
+    }
+
+    .resume-header {
+      margin-bottom: 1rem;
+    }
+
+    section {
+      margin-bottom: 0.8rem;
+    }
+
+    .section-heading {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.2rem;
+    }
+
+    .job {
+      padding: 0.5rem 0.8rem;
+      margin-bottom: 0.45rem;
+      border-radius: 0;
+    }
+
+    .job ul {
+      margin-top: 0.3rem;
+      line-height: 1.38;
+      font-size: 0.84rem;
+    }
+
+    .job li {
+      margin-bottom: 0.12rem;
+    }
+
+    .promotion {
+      margin-bottom: 0.35rem;
+    }
+
+    .skills-grid {
+      gap: 0.5rem;
+    }
+
+    .skill-group {
+      padding: 0.5rem 0.7rem;
+      border-radius: 0;
+      break-inside: avoid;
+    }
+
+    .two-col {
+      gap: 0.75rem;
+    }
+
+    .two-col > div {
+      padding: 0.6rem 0.85rem;
+      border-radius: 0;
+      break-inside: avoid;
+    }
   }
 
   @media (max-width: 600px) {

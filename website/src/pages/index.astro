@@ -199,15 +199,17 @@ import headshot from "../assets/headshot.png";
     padding: 0.2rem 0.65rem;
   }
 
-  /* About */
+  /* About — the value prop, so give it presence */
   .card-about {
     grid-area: about;
+    display: flex;
+    align-items: center;
   }
 
   .card-about p {
-    font-size: 0.88rem;
-    color: var(--muted);
-    line-height: 1.65;
+    font-size: 1.02rem;
+    color: var(--text);
+    line-height: 1.6;
   }
 
   /* Skills */
