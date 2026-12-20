@@ -38,31 +38,47 @@ export class StaticSite extends Construct {
 			"upgrade-insecure-requests",
 		].join("; ");
 
+		const securityHeadersBehavior: cloudfront.ResponseSecurityHeadersBehavior =
+			{
+				strictTransportSecurity: {
+					accessControlMaxAge: Duration.days(365),
+					includeSubdomains: true,
+					override: true,
+				},
+				contentTypeOptions: { override: true },
+				frameOptions: {
+					frameOption: cloudfront.HeadersFrameOption.DENY,
+					override: true,
+				},
+				xssProtection: { protection: true, modeBlock: true, override: true },
+				referrerPolicy: {
+					referrerPolicy:
+						cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+					override: true,
+				},
+				contentSecurityPolicy: {
+					contentSecurityPolicy,
+					override: true,
+				},
+			};
+
 		const securityHeadersPolicy = new cloudfront.ResponseHeadersPolicy(
 			this,
 			"SecurityHeaders",
+			{ securityHeadersBehavior },
+		);
+
+		// Same security headers, plus X-Robots-Tag: noindex. Used for the resume
+		// and resume.pdf so they stay reachable by link but out of search results.
+		const noIndexHeadersPolicy = new cloudfront.ResponseHeadersPolicy(
+			this,
+			"SecurityHeadersNoIndex",
 			{
-				securityHeadersBehavior: {
-					strictTransportSecurity: {
-						accessControlMaxAge: Duration.days(365),
-						includeSubdomains: true,
-						override: true,
-					},
-					contentTypeOptions: { override: true },
-					frameOptions: {
-						frameOption: cloudfront.HeadersFrameOption.DENY,
-						override: true,
-					},
-					xssProtection: { protection: true, modeBlock: true, override: true },
-					referrerPolicy: {
-						referrerPolicy:
-							cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
-						override: true,
-					},
-					contentSecurityPolicy: {
-						contentSecurityPolicy,
-						override: true,
-					},
+				securityHeadersBehavior,
+				customHeadersBehavior: {
+					customHeaders: [
+						{ header: "X-Robots-Tag", value: "noindex", override: true },
+					],
 				},
 			},
 		);
@@ -91,12 +107,14 @@ export class StaticSite extends Construct {
 			runtime: cloudfront.FunctionRuntime.JS_2_0,
 		});
 
+		const s3Origin = origins.S3BucketOrigin.withOriginAccessControl(bucket);
+
 		this.distribution = new cloudfront.Distribution(this, "Distribution", {
 			defaultRootObject: "index.html",
 			minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
 			priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
 			defaultBehavior: {
-				origin: origins.S3BucketOrigin.withOriginAccessControl(bucket),
+				origin: s3Origin,
 				viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
 				allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
 				cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
@@ -107,6 +125,17 @@ export class StaticSite extends Construct {
 						eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
 					},
 				],
+			},
+			additionalBehaviors: {
+				// PDF can't carry a robots meta tag, so send X-Robots-Tag via header.
+				"/resume.pdf": {
+					origin: s3Origin,
+					viewerProtocolPolicy:
+						cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+					allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD_OPTIONS,
+					cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
+					responseHeadersPolicy: noIndexHeadersPolicy,
+				},
 			},
 			domainNames: [domainName, `www.${domainName}`],
 			certificate,

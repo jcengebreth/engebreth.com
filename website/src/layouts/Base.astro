@@ -9,12 +9,14 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  noindex?: boolean;
 }
 
 const {
   title,
   description = "Jerad Engebreth — Personal Website",
   ogImage = "/headshot.png",
+  noindex = false,
 } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, "https://engebreth.com");
 ---
@@ -25,6 +27,7 @@ const canonicalUrl = new URL(Astro.url.pathname, "https://engebreth.com");
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonicalUrl} />
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
