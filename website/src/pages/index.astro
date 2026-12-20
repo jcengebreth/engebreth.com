@@ -1,5 +1,7 @@
 ---
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import headshot from "../assets/headshot.png";
 ---
 
 <Base title="Jerad Engebreth" description="Personal website of Jerad Engebreth">
@@ -7,7 +9,7 @@ import Base from "../layouts/Base.astro";
     <div class="bento">
 
       <article class="card card-identity fade-in">
-        <img src="/headshot.png" alt="Jerad Engebreth" class="headshot" />
+        <Image src={headshot} alt="Jerad Engebreth" class="headshot" width={220} format="webp" loading="eager" />
         <h1>Jerad Engebreth</h1>
         <p class="title">Senior Security Engineer</p>
         <div class="connect">
@@ -19,8 +21,8 @@ import Base from "../layouts/Base.astro";
 
       <article class="card card-role fade-in">
         <span class="card-label">Current Role</span>
-        <h2>Senior Security Engineer</h2>
-        <p class="company">Amazon Web Services</p>
+        <h2>Amazon Web Services</h2>
+        <p class="company">Senior Security Engineer</p>
         <p class="dept">Global Professional Services · Seattle, WA</p>
         <span class="badge">Apr 2026 — Present</span>
       </article>
@@ -68,7 +70,7 @@ import Base from "../layouts/Base.astro";
 <style>
   .bento-page {
     min-height: calc(100vh - 120px);
-    background: #0d1117;
+    background: var(--bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -88,9 +90,9 @@ import Base from "../layouts/Base.astro";
   }
 
   .card {
-    background: #161b22;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     padding: 1.75rem;
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   }
@@ -98,7 +100,7 @@ import Base from "../layouts/Base.astro";
   .card:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-    border-color: rgba(63, 185, 80, 0.25);
+    border-color: rgba(var(--accent-rgb), 0.25);
   }
 
   .card-label {
@@ -106,7 +108,7 @@ import Base from "../layouts/Base.astro";
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #3fb950;
+    color: var(--accent);
     margin-bottom: 0.75rem;
   }
 
@@ -119,7 +121,7 @@ import Base from "../layouts/Base.astro";
     justify-content: center;
     text-align: center;
     gap: 0.4rem;
-    border-color: rgba(63, 185, 80, 0.2);
+    border-color: rgba(var(--accent-rgb), 0.2);
   }
 
   .headshot {
@@ -127,7 +129,7 @@ import Base from "../layouts/Base.astro";
     height: 110px;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid #3fb950;
+    border: 3px solid var(--accent);
     margin-bottom: 0.75rem;
   }
 
@@ -135,12 +137,12 @@ import Base from "../layouts/Base.astro";
     font-family: "Rokkitt", serif;
     font-size: 2.2rem;
     font-weight: 700;
-    color: #e6edf3;
+    color: var(--text);
   }
 
   .card-identity .title {
     font-size: 1rem;
-    color: #8b949e;
+    color: var(--muted);
     margin-bottom: 1.25rem;
   }
 
@@ -152,16 +154,16 @@ import Base from "../layouts/Base.astro";
 
   .btn {
     padding: 0.5rem 1.25rem;
-    border: 2px solid #3fb950;
-    border-radius: 6px;
+    border: 2px solid var(--accent);
+    border-radius: var(--radius-btn);
     font-size: 0.9rem;
-    color: #3fb950;
+    color: var(--accent);
     transition: all 0.2s ease;
   }
 
   .btn:hover {
-    background: #3fb950;
-    color: #0d1117;
+    background: var(--accent);
+    color: var(--bg);
   }
 
   /* Role */
@@ -172,29 +174,29 @@ import Base from "../layouts/Base.astro";
   .card-role h2 {
     font-family: "Rokkitt", serif;
     font-size: 1.1rem;
-    color: #e6edf3;
+    color: var(--text);
     margin-bottom: 0.35rem;
   }
 
   .card-role .company {
     font-size: 0.88rem;
-    color: #3fb950;
+    color: var(--accent);
     margin-bottom: 0.15rem;
   }
 
   .card-role .dept {
     font-size: 0.8rem;
-    color: #6e7681;
+    color: var(--meta);
     margin-bottom: 0.9rem;
   }
 
   .badge {
     display: inline-block;
     font-size: 0.72rem;
-    color: #8b949e;
-    background: rgba(63, 185, 80, 0.1);
-    border: 1px solid rgba(63, 185, 80, 0.25);
-    border-radius: 20px;
+    color: var(--muted);
+    background: rgba(var(--accent-rgb), 0.1);
+    border: 1px solid rgba(var(--accent-rgb), 0.25);
+    border-radius: var(--radius-pill);
     padding: 0.2rem 0.65rem;
   }
 
@@ -205,7 +207,7 @@ import Base from "../layouts/Base.astro";
 
   .card-about p {
     font-size: 0.88rem;
-    color: #8b949e;
+    color: var(--muted);
     line-height: 1.65;
   }
 
@@ -222,10 +224,10 @@ import Base from "../layouts/Base.astro";
 
   .tags span {
     font-size: 0.76rem;
-    background: rgba(63, 185, 80, 0.1);
-    color: #3fb950;
-    border: 1px solid rgba(63, 185, 80, 0.28);
-    border-radius: 20px;
+    background: rgba(var(--accent-rgb), 0.1);
+    color: var(--accent);
+    border: 1px solid rgba(var(--accent-rgb), 0.28);
+    border-radius: var(--radius-pill);
     padding: 0.22rem 0.6rem;
   }
 
@@ -243,11 +245,11 @@ import Base from "../layouts/Base.astro";
 
   .card-certs li {
     font-size: 0.84rem;
-    color: #8b949e;
+    color: var(--muted);
   }
 
   .card-certs strong {
-    color: #c9d1d9;
+    color: var(--text-strong);
     margin-right: 0.3rem;
   }
 
@@ -265,21 +267,21 @@ import Base from "../layouts/Base.astro";
     align-items: center;
     gap: 0.6rem;
     font-size: 0.92rem;
-    color: #8b949e;
+    color: var(--muted);
     padding: 0.65rem 0.85rem;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
     transition: all 0.2s ease;
   }
 
   .nav-link:hover {
-    border-color: rgba(63, 185, 80, 0.5);
-    color: #3fb950;
-    background: rgba(63, 185, 80, 0.06);
+    border-color: rgba(var(--accent-rgb), 0.5);
+    color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.06);
   }
 
   .nav-arrow {
-    color: #3fb950;
+    color: var(--accent);
   }
 
   @media (max-width: 680px) {
