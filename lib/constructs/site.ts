@@ -22,6 +22,22 @@ export class StaticSite extends Construct {
 
 		const { domainName, hostedZone, certificate } = props;
 
+		// Scripts are self-hosted (bundled by Astro); the visitor-counter API is
+		// on API Gateway. style-src allows inline for Astro's inlined critical CSS.
+		const contentSecurityPolicy = [
+			"default-src 'self'",
+			"script-src 'self'",
+			"style-src 'self' 'unsafe-inline'",
+			"img-src 'self' data:",
+			"font-src 'self'",
+			"connect-src 'self' https://*.execute-api.us-east-1.amazonaws.com",
+			"object-src 'none'",
+			"base-uri 'self'",
+			"frame-ancestors 'none'",
+			"form-action 'self'",
+			"upgrade-insecure-requests",
+		].join("; ");
+
 		const securityHeadersPolicy = new cloudfront.ResponseHeadersPolicy(
 			this,
 			"SecurityHeaders",
@@ -41,6 +57,10 @@ export class StaticSite extends Construct {
 					referrerPolicy: {
 						referrerPolicy:
 							cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+						override: true,
+					},
+					contentSecurityPolicy: {
+						contentSecurityPolicy,
 						override: true,
 					},
 				},

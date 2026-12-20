@@ -6,4 +6,14 @@ export default defineConfig({
   trailingSlash: "always",
   site: "https://engebreth.com",
   integrations: [sitemap()],
+  build: {
+    // Emit scripts as external files (never inlined) so a strict
+    // Content-Security-Policy (script-src 'self') can allow them.
+    inlineStylesheets: "never",
+  },
+  vite: {
+    build: {
+      assetsInlineLimit: 0,
+    },
+  },
 });

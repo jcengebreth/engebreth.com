@@ -17,7 +17,10 @@ import Base from "../layouts/Base.astro";
             <a href="https://github.com/jcengebreth" target="_blank" rel="noopener me">GitHub</a>
           </div>
         </div>
-        <button onclick="window.print()" class="print-btn">Print / Save as PDF</button>
+        <div class="resume-actions">
+          <a href="/resume.pdf" class="print-btn" download>Download PDF</a>
+          <button type="button" class="print-btn" data-print>Print</button>
+        </div>
       </header>
 
       <section>
@@ -206,6 +209,12 @@ import Base from "../layouts/Base.astro";
     color: var(--meta);
   }
 
+  .resume-actions {
+    display: flex;
+    gap: 0.6rem;
+    align-self: flex-start;
+  }
+
   .print-btn {
     background: transparent;
     border: 1px solid rgba(var(--accent-rgb), 0.4);
@@ -216,7 +225,8 @@ import Base from "../layouts/Base.astro";
     padding: 0.4rem 0.9rem;
     transition: background 0.2s ease;
     white-space: nowrap;
-    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
   }
 
   .print-btn:hover {
@@ -372,9 +382,7 @@ import Base from "../layouts/Base.astro";
   }
 
   @media print {
-    nav,
-    footer,
-    .print-btn {
+    .resume-actions {
       display: none;
     }
 

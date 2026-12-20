@@ -104,6 +104,10 @@ const canonicalUrl = new URL(Astro.url.pathname, "https://engebreth.com");
       document.addEventListener("astro:page-load", () => {
         getVisitorCount();
 
+        // Print button (handler lives here so script-src can stay 'self')
+        const printBtn = document.querySelector<HTMLButtonElement>("[data-print]");
+        printBtn?.addEventListener("click", () => window.print());
+
         const observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
@@ -292,5 +296,27 @@ const canonicalUrl = new URL(Astro.url.pathname, "https://engebreth.com");
     text-align: center;
     color: var(--muted);
     font-size: 0.85rem;
+  }
+
+  /* Chrome (nav/footer/skip link) is layout-global, so hide it for print
+     here — a scoped @media print rule in a page can't target these. */
+  @media print {
+    html,
+    body {
+      background: #fff !important;
+    }
+
+    .site-nav,
+    .site-footer,
+    .skip-link {
+      display: none !important;
+    }
+
+    /* Scroll-fade elements below the fold never intersect during a print
+       render — force them visible so no content is lost. */
+    .fade-in {
+      opacity: 1 !important;
+      transform: none !important;
+    }
   }
 </style>

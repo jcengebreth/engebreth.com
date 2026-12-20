@@ -1,19 +1,21 @@
 # TODO
 
-Tracked follow-ups from the Dec 2026 UX/accessibility pass. Low-priority / larger-scope items intentionally deferred.
+Follow-ups for engebreth.com.
 
-## Security headers
+## Maintenance
 
-- [ ] Add a `Content-Security-Policy` header to the CloudFront `ResponseHeadersPolicy` in `lib/constructs/site.ts`.
-  - On-brand for a security engineer's site; the one conspicuous header still missing (HSTS, frame, referrer, content-type are already set).
-  - Requires accommodating the inline JSON-LD (`Base.astro`) and the inline `onclick="window.print()"` (`resume.astro`) — use a hash/nonce or move the handler into the module script so `script-src` can stay strict.
-
-## Resume
-
-- [ ] Provide a prebuilt `/resume.pdf` (in `website/public/`) linked from the resume page, in addition to the existing Print / Save as PDF button.
-  - More predictable for recruiter / ATS workflows than client-side print.
+- [ ] Regenerate `website/public/resume.pdf` whenever `resume.astro` changes (it's a
+      prebuilt static file). From a local build served on a port:
+      `chrome --headless=new --no-pdf-header-footer --print-to-pdf=website/public/resume.pdf http://localhost:PORT/resume/`
 
 ## Nice-to-have (design)
 
 - [ ] Make project cards fully clickable (larger hit area) rather than only the "View on GitHub" link.
 - [ ] Give the home "about" sentence (the value prop) more typographic weight — it's the pitch.
+- [ ] Consider tightening the resume to 2 pages (print-density pass) — currently 3 in the PDF.
+
+## Done
+
+- [x] Content-Security-Policy header added to the CloudFront ResponseHeadersPolicy (`lib/constructs/site.ts`).
+- [x] Prebuilt `/resume.pdf` linked from the resume page; fixed pre-existing print bugs
+      (nav/footer not hidden, scroll-fade content invisible, dark background bleed).
