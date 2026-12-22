@@ -55,6 +55,12 @@ jobs:
       - name: CDK tests
         run: npm test
 
+      - name: Build website
+        run: |
+          cd website
+          npm install
+          npm run build
+
   deploy:
     name: Deploy
     needs: quality
