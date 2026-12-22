@@ -3,7 +3,7 @@ import "@fontsource/lato/300.css";
 import "@fontsource/lato/400.css";
 import "@fontsource/rokkitt/400.css";
 import "@fontsource/rokkitt/700.css";
-import { ViewTransitions } from "astro:transitions";
+import { ClientRouter } from "astro:transitions";
 
 interface Props {
   title: string;
@@ -44,7 +44,7 @@ const canonicalUrl = new URL(Astro.url.pathname, "https://engebreth.com");
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Jerad Engebreth","url":"https://engebreth.com","sameAs":["https://www.linkedin.com/in/jerad-engebreth/","https://github.com/jcengebreth"],"jobTitle":"Senior Security Engineer","worksFor":{"@type":"Organization","name":"Amazon Web Services"}}</script>
     <title>{title}</title>
-    <ViewTransitions />
+    <ClientRouter />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
