@@ -33,9 +33,13 @@ import Base from "../layouts/Base.astro";
             <p class="dates">Apr 2026 — Present</p>
           </div>
           <ul>
-            <li>Lead independent security audits of AWS systems and services to evaluate control effectiveness across organizational boundaries</li>
-            <li>Conduct penetration testing, threat modeling, and code review to identify and drive remediation of security risks</li>
-            <li>Assess AI/ML security controls including model access, training data integrity, and output controls</li>
+            <li>Own and develop a partner-workforce security platform (React, ECS Fargate, API Gateway, Lambda, DynamoDB, Cognito with federated SSO, CDK) that vets and places partner staff on ProServe engagements. Took it through a formal AppSec review, and removed its GenAI features to get it to users sooner while keeping their security controls as requirements for when they return</li>
+            <li>Own the automation that issues security questionnaires on every partnered engagement. Found and fixed a gap where questionnaires for second partners were being missed, and backfilled the missing ones</li>
+            <li>Security engineering lead on provider security assessments of ProServe delivery partners</li>
+            <li>Built an AI-assisted vulnerability-hunting workflow. Across three security review submissions, nearly all reported findings were confirmed real, far outpacing the standard scanners. Every report went to the code owner with proof-of-concept tests</li>
+            <li>Hardened a geo-compliance application holding employee personal data and made it workable for more than one developer: about 15 security fixes covering WAF logging, PII read auditing, outbound mail restrictions and a broken alarm path, plus triage of 32 existing scanner findings. It returned to production use in October 2026</li>
+            <li>Created the team's shared library of AI agent skills (21 skills), including the security review workflow teammates now extend and a status-reporting skill five people use</li>
+            <li>Coach sponsors on building AWS Jam security challenges and lead facilitators at AWS Jam events</li>
           </ul>
         </article>
 
@@ -49,6 +53,7 @@ import Base from "../layouts/Base.astro";
           </div>
           <p class="promotion">Associate Cloud Consultant (2021) → Cloud Consultant (2022) → Senior (2024)</p>
           <ul>
+            <li>DevSecOps lead for a government program spanning three production environments. Directed a cross-organization team of about 20 developers and consolidated CI to cut pipeline maintenance overhead 87.5%</li>
             <li>Lead customer engagements delivering secure cloud architectures and ATO guidance across DoD and government environments</li>
             <li>Conduct threat modeling and secure architecture reviews for cloud-native applications, driving remediation of identified risks</li>
             <li>Design IAM policies, network segmentation, and encryption aligned with zero-trust principles across multi-account environments</li>
@@ -56,7 +61,6 @@ import Base from "../layouts/Base.astro";
             <li>Implement container security end to end: image scanning, hardened base images, vulnerability remediation, and secrets management</li>
             <li>Develop reusable, security-hardened IaC (AWS CDK, Terraform) for VPCs, IAM, encryption, and logging</li>
             <li>Build automated security tooling in Python for compliance reporting and findings aggregation</li>
-            <li>Embed security into an internal full-stack platform end to end — SSO authentication with least-privilege access control, a serverless backend as IaC, and a Bedrock-powered AI assistant with guardrails on model access, tool permissions, and data exposure</li>
             <li>Open source contributor to AWS Labs amazon-bedrock-agentcore-samples — authored a CDK IaC template for a full-stack AI agent with AgentCore Runtime, RAG, and comprehensive security controls</li>
             <li>Mentor engineers and customer teams on secure design patterns and DevSecOps</li>
           </ul>
@@ -110,7 +114,7 @@ import Base from "../layouts/Base.astro";
           </div>
           <div class="skill-group">
             <h4>Security Engineering</h4>
-            <p>Threat Modeling, ATO, NIST/RMF, Secrets Management, Secure Code Review</p>
+            <p>Threat Modeling, Secure Code Review, AppSec Reviews, Provider Security Assessments, ATO, NIST/RMF, Secrets Management</p>
           </div>
           <div class="skill-group">
             <h4>Programming</h4>
@@ -118,7 +122,7 @@ import Base from "../layouts/Base.astro";
           </div>
           <div class="skill-group">
             <h4>AI/ML Security</h4>
-            <p>LLM Security, AI Infrastructure, Data Pipeline Protections</p>
+            <p>AI-Assisted Vulnerability Research, LLM Security, GenAI Security Controls, Agent Workflows</p>
           </div>
         </div>
       </section>
