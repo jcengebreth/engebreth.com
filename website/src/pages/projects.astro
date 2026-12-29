@@ -12,9 +12,9 @@ import Base from "../layouts/Base.astro";
       <div class="project-grid">
         <article class="project-card fade-in">
           <h3>Amazon Bedrock AgentCore Samples</h3>
-          <p>Contributed a CDK TypeScript sample for deploying a Knowledge Base RAG agent to Amazon Bedrock AgentCore.</p>
+          <p>Authored a public AWS CDK (TypeScript) sample that deploys a retrieval-augmented AI agent on Amazon Bedrock AgentCore — a containerized Strands agent (Claude Sonnet 4) with Knowledge Base RAG over OpenSearch Serverless, AgentCore Memory, and a Cognito-authenticated API (API Gateway + Lambda) behind a CloudFront/S3 web console. Security is built in: JWT auth, least-privilege IAM, encryption at rest and in transit, per-user session isolation, public access blocked with CloudFront OAC, secrets in Secrets Manager, and CloudWatch audit logging.</p>
           <div class="tags">
-            <span>CDK</span><span>TypeScript</span><span>Bedrock</span><span>RAG</span>
+            <span>CDK</span><span>TypeScript</span><span>Bedrock AgentCore</span><span>RAG</span><span>OpenSearch</span><span>Cognito</span><span>Security</span>
           </div>
           <a href="https://github.com/awslabs/amazon-bedrock-agentcore-samples/tree/main/04-infrastructure-as-code/cdk/typescript/knowledge-base-rag-agent" target="_blank" rel="noopener" class="card-link">View on GitHub →</a>
         </article>
@@ -31,6 +31,32 @@ import Base from "../layouts/Base.astro";
             <span>Astro</span><span>CDK</span><span>Lambda</span><span>DynamoDB</span><span>CloudFront</span>
           </div>
           <a href="https://github.com/jcengebreth/engebreth.com" target="_blank" rel="noopener" class="card-link">View on GitHub →</a>
+        </article>
+
+        <article class="project-card fade-in">
+          <h3>Homelab</h3>
+          <p>A self-hosted homelab where I stay hands-on with infrastructure and security — a segmented network, self-hosted SSO and MFA, centralized logging and monitoring, secrets management, and zero-trust remote access.</p>
+          <div class="tags">
+            <span>Network Segmentation</span><span>SSO/MFA</span><span>Observability</span><span>Secrets Management</span><span>Zero Trust</span><span>IaC</span>
+          </div>
+        </article>
+
+        <article class="project-card fade-in">
+          <h3>Shambld</h3>
+          <p>Cross-platform (iOS + web) event platform on Expo/React Native and Supabase — authentication, realtime scoring, and multi-tenant public/private events with Postgres row-level security. A product of <a href="https://engeforge.com" target="_blank" rel="noopener" class="inline-link">Engeforge LLC</a>, my software studio.</p>
+          <div class="tags">
+            <span>React Native</span><span>Expo</span><span>TypeScript</span><span>Supabase</span><span>Postgres RLS</span>
+          </div>
+          <a href="https://apps.apple.com/us/app/shambld/id6783526944" target="_blank" rel="noopener" class="card-link">View on the App Store →</a>
+        </article>
+
+        <article class="project-card fade-in">
+          <h3>Cola Compass</h3>
+          <p>Native iOS app (SwiftUI, MapKit, CloudKit) for community-sourced venue data — pluggable backend, home-screen widget, and Fastlane CI/CD. A product of <a href="https://engeforge.com" target="_blank" rel="noopener" class="inline-link">Engeforge LLC</a>, my software studio.</p>
+          <div class="tags">
+            <span>Swift</span><span>SwiftUI</span><span>CloudKit</span><span>MapKit</span><span>iOS</span>
+          </div>
+          <a href="https://apps.apple.com/us/app/cola-compass/id6775354178" target="_blank" rel="noopener" class="card-link">View on the App Store →</a>
         </article>
       </div>
     </section>
@@ -144,6 +170,14 @@ import Base from "../layouts/Base.astro";
 
   .card-link:focus-visible {
     outline: none;
+  }
+
+  /* Inline links (e.g. Engeforge) sit above the stretched card link so they
+     remain clickable. */
+  .inline-link {
+    position: relative;
+    z-index: 1;
+    text-decoration: underline;
   }
 
   .tags {

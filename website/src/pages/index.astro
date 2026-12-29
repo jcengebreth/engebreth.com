@@ -22,23 +22,30 @@ import headshot from "../assets/headshot.png";
         <span class="card-label">Current Role</span>
         <h2>Amazon Web Services</h2>
         <p class="company">Senior Security Engineer</p>
-        <p class="dept">Global Professional Services · Seattle, WA</p>
-        <span class="badge">Apr 2026 — Present</span>
+        <p class="dept">Global Professional Services</p>
+        <p class="role-dates"><span class="nowrap">Seattle, WA</span> · <span class="nowrap">2026 — Present</span></p>
+        <div class="prev-role">
+          <p class="prev-title">Senior Cloud Security Consultant</p>
+          <p class="role-dates">2021 — 2026</p>
+        </div>
       </article>
 
       <article class="card card-about fade-in">
-        <p>Security engineer at AWS Professional Services, focused on the security of how ProServe delivers with partners — workforce vetting, security-questionnaire automation, and provider security assessments. I run AI-assisted vulnerability hunting and threat modeling, and build CI security gates and AI agent tooling for security work.</p>
+        <p>Security engineer at AWS, supporting Global Professional Services and securing how it delivers for customers. I hunt vulnerabilities, build agentic security tooling, and architect secure-by-default CI/CD.</p>
       </article>
 
       <article class="card card-skills fade-in">
         <span class="card-label">Core Skills</span>
         <div class="tags">
           <span>Application Security</span>
-          <span>AI-Assisted Vuln Research</span>
+          <span>Security Automation</span>
           <span>Threat Modeling</span>
           <span>Secure Code Review</span>
           <span>CI/CD Security</span>
           <span>AI/ML Security</span>
+          <span>Detection &amp; Monitoring</span>
+          <span>Incident Response</span>
+          <span>Executive Communication</span>
           <span>IaC · CDK</span>
         </div>
       </article>
@@ -187,17 +194,28 @@ import headshot from "../assets/headshot.png";
   .card-role .dept {
     font-size: 0.8rem;
     color: var(--meta);
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.15rem;
   }
 
-  .badge {
-    display: inline-block;
-    font-size: 0.72rem;
+  .card-role .role-dates {
+    font-size: 0.78rem;
+    color: var(--meta);
+  }
+
+  .card-role .nowrap {
+    white-space: nowrap;
+  }
+
+  .card-role .prev-role {
+    margin-top: 0.7rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-role .prev-title {
+    font-size: 0.82rem;
     color: var(--muted);
-    background: rgba(var(--accent-rgb), 0.1);
-    border: 1px solid rgba(var(--accent-rgb), 0.25);
-    border-radius: var(--radius-pill);
-    padding: 0.2rem 0.65rem;
+    margin-bottom: 0.1rem;
   }
 
   /* About — the value prop, so give it presence */
