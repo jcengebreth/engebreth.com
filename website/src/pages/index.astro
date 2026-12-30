@@ -1,7 +1,19 @@
 ---
 import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import headshot from "../assets/headshot.png";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const latest = posts[0];
+const dateFmt = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
 ---
 
 <Base title="Jerad Engebreth" description="Personal website of Jerad Engebreth">
@@ -70,6 +82,39 @@ import headshot from "../assets/headshot.png";
         </a>
       </article>
 
+      {
+        latest && (
+          <article class="card card-writing fade-in">
+            <div class="writing-main">
+              <span class="card-label">Latest Writing</span>
+              <h2>
+                <a href={`/blog/${latest.id}/`} class="card-link">
+                  {latest.data.title}
+                </a>
+              </h2>
+              <p class="writing-desc">{latest.data.description}</p>
+            </div>
+            <div class="writing-meta">
+              <p class="writing-date">
+                <time datetime={latest.data.pubDate.toISOString()}>
+                  {dateFmt.format(latest.data.pubDate)}
+                </time>
+              </p>
+              {latest.data.tags.length > 0 && (
+                <div class="tags">
+                  {latest.data.tags.slice(0, 4).map((t) => (
+                    <span>{t}</span>
+                  ))}
+                </div>
+              )}
+              <a href="/blog/" class="writing-all inline-link">
+                All posts →
+              </a>
+            </div>
+          </article>
+        )
+      }
+
     </div>
   </div>
 </Base>
@@ -90,7 +135,8 @@ import headshot from "../assets/headshot.png";
     grid-template-areas:
       "identity identity role"
       "identity identity about"
-      "skills   certs    nav";
+      "skills   certs    nav"
+      "writing  writing  writing";
     gap: 1rem;
     max-width: 900px;
     width: 100%;
@@ -304,6 +350,83 @@ import headshot from "../assets/headshot.png";
     color: var(--accent);
   }
 
+  /* Latest Writing — full-width featured strip */
+  .card-writing {
+    grid-area: writing;
+    position: relative;
+    display: flex;
+    gap: 1.75rem;
+    align-items: center;
+  }
+
+  .writing-main {
+    flex: 1;
+  }
+
+  .card-writing h2 {
+    font-family: "Rokkitt", serif;
+    font-size: 1.3rem;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+
+  .card-writing h2 a {
+    color: var(--text);
+  }
+
+  .card-writing:hover h2 a {
+    color: var(--accent);
+  }
+
+  .writing-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .writing-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    max-width: 260px;
+  }
+
+  .writing-date {
+    font-size: 0.74rem;
+    color: var(--meta);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .writing-all {
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  /* Stretched link so the whole card opens the latest post. */
+  .card-writing .card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .card-writing:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-color: rgba(var(--accent-rgb), 0.25);
+  }
+
+  .card-link:focus-visible {
+    outline: none;
+  }
+
+  /* "All posts" sits above the stretched link so it stays clickable. */
+  .inline-link {
+    position: relative;
+    z-index: 1;
+  }
+
   @media (max-width: 680px) {
     .bento {
       grid-template-columns: 1fr;
@@ -313,7 +436,18 @@ import headshot from "../assets/headshot.png";
         "about"
         "skills"
         "certs"
-        "nav";
+        "nav"
+        "writing";
+    }
+
+    .card-writing {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.9rem;
+    }
+
+    .writing-meta {
+      max-width: none;
     }
 
     .card-identity h1 {
@@ -328,7 +462,8 @@ import headshot from "../assets/headshot.png";
         "identity role"
         "identity about"
         "skills   certs"
-        "nav      nav";
+        "nav      nav"
+        "writing  writing";
     }
   }
 </style>
