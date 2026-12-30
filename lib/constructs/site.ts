@@ -12,6 +12,8 @@ export interface StaticSiteProps {
 	domainName: string;
 	hostedZone: route53.IHostedZone;
 	certificate: acm.ICertificate;
+	/** Origin the page may XHR to (the visitor-counter API), for CSP connect-src. */
+	apiConnectSrc: string;
 }
 
 export class StaticSite extends Construct {
@@ -20,7 +22,7 @@ export class StaticSite extends Construct {
 	constructor(scope: Construct, id: string, props: StaticSiteProps) {
 		super(scope, id);
 
-		const { domainName, hostedZone, certificate } = props;
+		const { domainName, hostedZone, certificate, apiConnectSrc } = props;
 
 		// Scripts are self-hosted (bundled by Astro); the visitor-counter API is
 		// on API Gateway. style-src allows inline for Astro's inlined critical CSS.
@@ -30,7 +32,7 @@ export class StaticSite extends Construct {
 			"style-src 'self' 'unsafe-inline'",
 			"img-src 'self' data:",
 			"font-src 'self'",
-			"connect-src 'self' https://*.execute-api.us-east-1.amazonaws.com",
+			`connect-src 'self' ${apiConnectSrc}`,
 			"object-src 'none'",
 			"base-uri 'self'",
 			"frame-ancestors 'none'",
@@ -50,7 +52,9 @@ export class StaticSite extends Construct {
 					frameOption: cloudfront.HeadersFrameOption.DENY,
 					override: true,
 				},
-				xssProtection: { protection: true, modeBlock: true, override: true },
+				// X-XSS-Protection: 0 — the header is deprecated and can introduce
+				// bugs in legacy browsers; CSP is the real XSS control here.
+				xssProtection: { protection: false, override: true },
 				referrerPolicy: {
 					referrerPolicy:
 						cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
@@ -62,10 +66,25 @@ export class StaticSite extends Construct {
 				},
 			};
 
+		// Deny access to powerful browser features the static site never uses.
+		const permissionsPolicy =
+			"camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()";
+
 		const securityHeadersPolicy = new cloudfront.ResponseHeadersPolicy(
 			this,
 			"SecurityHeaders",
-			{ securityHeadersBehavior },
+			{
+				securityHeadersBehavior,
+				customHeadersBehavior: {
+					customHeaders: [
+						{
+							header: "Permissions-Policy",
+							value: permissionsPolicy,
+							override: true,
+						},
+					],
+				},
+			},
 		);
 
 		// Same security headers, plus X-Robots-Tag: noindex. Used for the resume
@@ -78,6 +97,11 @@ export class StaticSite extends Construct {
 				customHeadersBehavior: {
 					customHeaders: [
 						{ header: "X-Robots-Tag", value: "noindex", override: true },
+						{
+							header: "Permissions-Policy",
+							value: permissionsPolicy,
+							override: true,
+						},
 					],
 				},
 			},
@@ -87,6 +111,20 @@ export class StaticSite extends Construct {
 			bucketName: domainName,
 			enforceSSL: true,
 			encryption: s3.BucketEncryption.S3_MANAGED,
+			blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+			removalPolicy: RemovalPolicy.DESTROY,
+			autoDeleteObjects: true,
+		});
+
+		// CloudFront access logs — all viewer requests, for forensics / abuse review.
+		// BUCKET_OWNER_PREFERRED keeps ACLs on, which CloudFront legacy logging needs;
+		// S3-managed (not KMS) encryption is required for CloudFront log delivery.
+		const logBucket = new s3.Bucket(this, "LogBucket", {
+			enforceSSL: true,
+			encryption: s3.BucketEncryption.S3_MANAGED,
+			objectOwnership: s3.ObjectOwnership.BUCKET_OWNER_PREFERRED,
+			blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+			lifecycleRules: [{ expiration: Duration.days(90) }],
 			removalPolicy: RemovalPolicy.DESTROY,
 			autoDeleteObjects: true,
 		});
@@ -113,6 +151,9 @@ export class StaticSite extends Construct {
 			defaultRootObject: "index.html",
 			minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
 			priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
+			enableLogging: true,
+			logBucket,
+			logFilePrefix: "cloudfront/",
 			defaultBehavior: {
 				origin: s3Origin,
 				viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,

@@ -36,11 +36,21 @@ describe("DnsConstruct", () => {
 		});
 	});
 
-	test("creates SPF TXT record for ImprovMX", () => {
+	test("creates SPF TXT record for ImprovMX with hard fail", () => {
 		template.hasResourceProperties("AWS::Route53::RecordSet", {
 			Type: "TXT",
 			ResourceRecords: Match.arrayWith([
-				Match.stringLikeRegexp("spf\\.improvmx\\.com"),
+				Match.stringLikeRegexp("include:spf\\.improvmx\\.com -all"),
+			]),
+		});
+	});
+
+	test("creates a DMARC policy record", () => {
+		template.hasResourceProperties("AWS::Route53::RecordSet", {
+			Name: `_dmarc.${domainName}.`,
+			Type: "TXT",
+			ResourceRecords: Match.arrayWith([
+				Match.stringLikeRegexp("v=DMARC1; p=none"),
 			]),
 		});
 	});

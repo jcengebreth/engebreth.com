@@ -2,11 +2,15 @@
 import "source-map-support/register";
 import * as fs from "node:fs";
 import * as cdk from "aws-cdk-lib";
+import { AwsSolutionsChecks } from "cdk-nag";
 import * as yaml from "js-yaml";
 import { EngebrethWebsiteStack } from "../lib/stacks/engebreth-website-stack";
 import type { AppConfig } from "../lib/types";
 
 const app = new cdk.App();
+
+// Automated infra security gate — flags IAM/logging/encryption misconfigurations at synth.
+cdk.Aspects.of(app).add(new AwsSolutionsChecks({ verbose: true }));
 
 const configName = (app.node.tryGetContext("config") as string) || "prod";
 const config = yaml.load(

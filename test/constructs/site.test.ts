@@ -31,6 +31,7 @@ describe("StaticSite", () => {
 			domainName: "example.com",
 			hostedZone: zone,
 			certificate: cert,
+			apiConnectSrc: "https://example123.execute-api.us-east-1.amazonaws.com",
 		});
 
 		template = Template.fromStack(stack);
@@ -116,6 +117,42 @@ describe("StaticSite", () => {
 		template.hasResourceProperties("AWS::Route53::RecordSet", {
 			Name: "www.example.com.",
 			Type: "A",
+		});
+	});
+
+	test("CSP connect-src is scoped to the specific API origin, not a wildcard", () => {
+		template.hasResourceProperties("AWS::CloudFront::ResponseHeadersPolicy", {
+			ResponseHeadersPolicyConfig: Match.objectLike({
+				SecurityHeadersConfig: Match.objectLike({
+					ContentSecurityPolicy: Match.objectLike({
+						ContentSecurityPolicy: Match.stringLikeRegexp(
+							"connect-src 'self' https://example123\\.execute-api",
+						),
+					}),
+				}),
+			}),
+		});
+	});
+
+	test("response headers include a Permissions-Policy", () => {
+		template.hasResourceProperties("AWS::CloudFront::ResponseHeadersPolicy", {
+			ResponseHeadersPolicyConfig: Match.objectLike({
+				CustomHeadersConfig: Match.objectLike({
+					Items: Match.arrayWith([
+						Match.objectLike({ Header: "Permissions-Policy" }),
+					]),
+				}),
+			}),
+		});
+	});
+
+	test("X-XSS-Protection is disabled in favor of CSP", () => {
+		template.hasResourceProperties("AWS::CloudFront::ResponseHeadersPolicy", {
+			ResponseHeadersPolicyConfig: Match.objectLike({
+				SecurityHeadersConfig: Match.objectLike({
+					XSSProtection: Match.objectLike({ Protection: false }),
+				}),
+			}),
 		});
 	});
 });

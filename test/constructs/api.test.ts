@@ -60,6 +60,15 @@ describe("VisitorCounterApi", () => {
 		});
 	});
 
+	test("API Gateway stage has access logging enabled", () => {
+		template.hasResourceProperties("AWS::ApiGateway::Stage", {
+			AccessLogSetting: Match.objectLike({
+				DestinationArn: Match.anyValue(),
+				Format: Match.anyValue(),
+			}),
+		});
+	});
+
 	test("API Gateway CORS does not allow all origins", () => {
 		// OPTIONS method mock integration response headers must not contain *
 		const methods = template.findResources("AWS::ApiGateway::Method", {

@@ -69,6 +69,15 @@ class TestVisitorCount(unittest.TestCase):
 
         self.assertEqual(result["statusCode"], 403)
 
+    def test_returns_503_on_dynamodb_error(self):
+        # Drop the table so update_item raises; handler should degrade gracefully.
+        boto3.client("dynamodb", region_name="us-east-1").delete_table(TableName="test-visitor-count")
+
+        result = handler(VALID_EVENT, {})
+
+        self.assertEqual(result["statusCode"], 503)
+        self.assertEqual(result["headers"]["Access-Control-Allow-Origin"], "https://engebreth.com")
+
 
 if __name__ == "__main__":
     unittest.main()

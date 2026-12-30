@@ -68,6 +68,8 @@ export class GitHubOidc extends Construct {
 								"route53:*",
 								"acm:*",
 								"logs:*",
+								"budgets:*",
+								"sns:*",
 							],
 							resources: ["*"],
 						}),
