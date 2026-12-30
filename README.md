@@ -47,6 +47,17 @@ For local website development: `cd website && npm run dev`
 
 See [docs/setup.md](docs/setup.md) for first-time setup, CI/CD configuration, and deployment instructions.
 
+## Documentation
+
+<!-- DOCS-INDEX:START -->
+| Doc | Summary |
+|-----|---------|
+| [THREAT-MODEL.md](docs/THREAT-MODEL.md) | Point-in-time threat model and OWASP-oriented security review of the site (2026-12-30). |
+| [setup.md](docs/setup.md) | First-time local setup, CI/CD configuration, and deployment instructions. |
+<!-- DOCS-INDEX:END -->
+
+Design decisions are recorded as ADRs in [docs/adr/](docs/adr/) (MADR, index-only).
+
 ## Tooling
 
 - Python 3.14 / Node 24 (managed via `.tool-versions`)

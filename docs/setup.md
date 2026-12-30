@@ -1,5 +1,7 @@
 # Setup Guide
 
+> First-time local setup, CI/CD configuration, and deployment instructions.
+
 ## Prerequisites
 
 - [mise](https://mise.jdx.dev/) for runtime management
@@ -83,7 +85,7 @@ Create a file `github-oidc-trust-policy.json`:
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
         },
         "StringLike": {
-          "token.actions.githubusercontent.com:sub": "repo:jcengebreth/engebreth.com:*"
+          "token.actions.githubusercontent.com:sub": "repo:jcengebreth/engebreth.com:ref:refs/heads/main"
         }
       }
     }
@@ -91,19 +93,96 @@ Create a file `github-oidc-trust-policy.json`:
 }
 ```
 
-Replace `ACCOUNT_ID` with your AWS account ID, then:
+Replace `ACCOUNT_ID` with your AWS account ID, then create the role:
 
 ```bash
 aws iam create-role \
   --role-name github-actions-deploy \
   --assume-role-policy-document file://github-oidc-trust-policy.json \
   --profile personal
+```
 
-aws iam attach-role-policy \
+Attach a **least-privilege** deploy policy (never `AdministratorAccess` — a CI role assumable
+from GitHub should only be able to deploy this one stack). Create `github-actions-deploy-policy.json`
+(replace `ACCOUNT_ID`; region is `us-east-1`, stack is `prod-engebreth-website`, bucket is
+`engebreth.com`):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CloudFormation",
+      "Effect": "Allow",
+      "Action": "cloudformation:*",
+      "Resource": [
+        "arn:aws:cloudformation:us-east-1:ACCOUNT_ID:stack/prod-engebreth-website/*",
+        "arn:aws:cloudformation:us-east-1:ACCOUNT_ID:stack/CDKToolkit/*"
+      ]
+    },
+    {
+      "Sid": "S3BootstrapAndSite",
+      "Effect": "Allow",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::cdk-*",
+        "arn:aws:s3:::cdk-*/*",
+        "arn:aws:s3:::engebreth.com",
+        "arn:aws:s3:::engebreth.com/*"
+      ]
+    },
+    {
+      "Sid": "StackServices",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:*",
+        "lambda:*",
+        "dynamodb:*",
+        "apigateway:*",
+        "route53:*",
+        "acm:*",
+        "logs:*",
+        "budgets:*",
+        "sns:*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "IamForStackRoles",
+      "Effect": "Allow",
+      "Action": "iam:*",
+      "Resource": [
+        "arn:aws:iam::ACCOUNT_ID:role/prod-engebreth-website-*",
+        "arn:aws:iam::ACCOUNT_ID:role/cdk-*"
+      ]
+    },
+    {
+      "Sid": "SsmBootstrap",
+      "Effect": "Allow",
+      "Action": ["ssm:GetParameter", "ssm:PutParameter", "ssm:DeleteParameter"],
+      "Resource": "arn:aws:ssm:us-east-1:ACCOUNT_ID:parameter/cdk-bootstrap/*"
+    },
+    {
+      "Sid": "StsAssumeCdkRoles",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "arn:aws:iam::ACCOUNT_ID:role/cdk-*"
+    }
+  ]
+}
+```
+
+```bash
+aws iam put-role-policy \
   --role-name github-actions-deploy \
-  --policy-arn arn:aws:iam::aws:policy/AdministratorAccess \
+  --policy-name deploy \
+  --policy-document file://github-actions-deploy-policy.json \
   --profile personal
 ```
+
+> This policy mirrors the `GitHubOidc` CDK construct in `lib/constructs/github-oidc.ts`. The
+> `route53:*`/`iam:*` entries can be tightened further (to the hosted-zone ARN and to explicit
+> IAM verbs) if you want to go stricter; see `docs/THREAT-MODEL.md`.
 
 Note the role ARN from the output.
 

@@ -48,3 +48,13 @@ repos:
           - id: ruff
             args: [--fix]
           - id: ruff-format
+
+    # Docs — keep the generated README + ADR indexes current
+    - repo: local
+      hooks:
+          - id: docs-index
+            name: docs + ADR indexes current
+            entry: python3 scripts/docs_index.py --check
+            language: system
+            pass_filenames: false
+            files: '^(README\.md|docs/.*\.md|scripts/docs_index\.py)$'
