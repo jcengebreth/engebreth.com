@@ -63,14 +63,17 @@ is CORS enforcement, not an abuse control (Origin is client-supplied).
 **Fix:** an AWS Budgets alarm (detective, cheapest); optionally a short cache TTL on the response
 to cap write amplification; WAF rate-based rule if warranted.
 
-### 3. Email identity spoofing — weak email authentication
-`lib/constructs/dns.ts` now publishes SPF `-all` and a DMARC record. DMARC is at **`p=none`
-(monitor only)** because the domain sends mail via Gmail "send as", which is not SPF-aligned to
-ImprovMX and has no DKIM — a stricter policy would spam-file legitimate outbound. DKIM is a paid
+### 3. Email identity spoofing — email authentication (deferred, deliberate)
+The zone already publishes SPF (`~all`) and — created out-of-band, not under IaC — a DMARC record
+`v=DMARC1; p=none; rua=mailto:jerad@engebreth.com` (monitoring + reporting). DKIM is a paid
 ImprovMX SMTP feature, so it is not configured on the forwarding-only plan.
-**Path to real protection:** route outbound through an aligned sender (ImprovMX SMTP + its DKIM,
-or a published Gmail DKIM key) so DMARC can pass, then tighten `p` to `quarantine` → `reject`.
-Until then `p=none` provides monitoring (add `rua=` to collect reports) without breaking mail.
+Because the domain sends mail via Gmail "send as" (not SPF-aligned to ImprovMX, no DKIM), SPF is
+left at softfail `~all` and DMARC at `p=none` on purpose — hard-fail / quarantine would risk
+legitimate outbound. **Path to real protection:** route outbound through an aligned, DKIM-signed
+sender (ImprovMX SMTP, or a published Gmail DKIM key), then tighten SPF to `-all` and DMARC toward
+`quarantine`. Bringing the existing DMARC record under IaC (adopt via `cdk import` or recreate) is
+a separate follow-up; it is not managed here today to avoid a destructive DNS change and to keep
+the reporting address out of the public repo.
 
 ### 4. Detection / logging gaps
 No API Gateway access logging, no CloudFront access logs, no cdk-nag in CI.

@@ -30,7 +30,7 @@ cost and complexity constraints.
 
 **Fixed / to fix:** least-privilege deploy-role policy (applied to the live, out-of-band role);
 cdk-nag in CI; SHA-pinned Actions; API Gateway + CloudFront access logging; a lambda error guard;
-SPF hard-fail + DMARC (`p=none`, see below); an AWS Budgets alarm; tightened security headers.
+an AWS Budgets alarm; tightened security headers. Email auth is deferred (see accepted risks).
 
 ### Consequences
 
@@ -46,9 +46,12 @@ SPF hard-fail + DMARC (`p=none`, see below); an AWS Budgets alarm; tightened sec
 - **No WAF.** Cost choice; throttling + budget alarm are the compensating controls.
 - **`style-src 'unsafe-inline'`** in the CSP, required by Astro's inlined CSS and Shiki highlight
   styles. Low risk: the site renders no user input, and `script-src` stays `'self'`.
-- **DMARC stays at `p=none`.** The domain sends mail via Gmail "send as", which is not
-  SPF-aligned to ImprovMX and has no DKIM; `quarantine`/`reject` would spam-file legitimate
-  outbound. Accepted until outbound is routed through an aligned, DKIM-signed sender.
+- **Email auth stays soft (SPF `~all`, DMARC `p=none`), and DMARC is not IaC-managed.** The
+  domain sends mail via Gmail "send as", which is not SPF-aligned to ImprovMX and has no DKIM, so
+  hard-fail / quarantine would spam-file legitimate outbound. A DMARC record with reporting
+  already exists out-of-band; adopting it into IaC would put the reporting email in a public repo
+  and require a destructive DNS change. Accepted until outbound is routed through an aligned,
+  DKIM-signed sender; then tighten SPF and DMARC and bring the record under IaC.
 - **Single AWS account, single region.** Acceptable blast radius for a personal site.
 
 ## More Information
