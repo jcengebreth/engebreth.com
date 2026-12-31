@@ -108,7 +108,12 @@ export class EngebrethWebsiteStack extends cdk.Stack {
 					"Resource::*",
 					"Resource::<SiteSiteBucket7CA177D5.Arn>/*",
 					"Resource::<SiteLogBucketE6C72FF0.Arn>/*",
-					"Resource::arn:<AWS::Partition>:s3:::cdk-hnb659fds-assets-<AWS::AccountId>-us-east-1/*",
+					// Account id resolves to a token locally (agnostic env) but a literal
+					// at deploy time (concrete env); match both with a regex.
+					{
+						regex:
+							"/^Resource::arn:<AWS::Partition>:s3:::cdk-hnb659fds-assets-.*-us-east-1\\/\\*$/g",
+					},
 				],
 			},
 		]);
